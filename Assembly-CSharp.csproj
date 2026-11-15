@@ -74,15 +74,19 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Scripts\Markers\Systems\MarkerFollowSystem.cs" />
+    <Compile Include="Assets\Scripts\Unit\AI\BehaviourTreeSystem.cs" />
     <Compile Include="Assets\Scripts\Formations\Utilities\FormationColourUtility.cs" />
     <Compile Include="Assets\Scripts\Formations\Components\CommonFormationComponents.cs" />
     <Compile Include="Assets\Scripts\Squad\SquadAuthoring.cs" />
+    <Compile Include="Assets\Scripts\Unit\AI\BehaviourTreeNode.cs" />
     <Compile Include="Assets\Scripts\Markers\MarkerPrefabAuthoring.cs" />
     <Compile Include="Assets\Scripts\Formations\Systems\FormationChangeSystem.cs" />
     <Compile Include="Assets\Scripts\User\Unit\UnitCommandInput.cs" />
     <Compile Include="Assets\Scripts\Formations\Systems\FormationMembershipSystem.cs" />
     <Compile Include="Assets\Scripts\Squad\Components\CommonSquadComponents.cs" />
+    <Compile Include="Assets\Scripts\Unit\Systems\UnitCombatSystem.cs" />
     <Compile Include="Assets\Scripts\Markers\Systems\MarkerSpawnSystem.cs" />
+    <Compile Include="Assets\Scripts\Unit\AI\BehaviourTreeComponents.cs" />
     <Compile Include="Assets\Scripts\Formations\Systems\FormationLayoutSystem.cs" />
     <Compile Include="Assets\Scripts\Markers\Components\CommonMarkerComponents.cs" />
     <Compile Include="Assets\Scripts\Markers\Systems\MarkerColourSystem.cs" />

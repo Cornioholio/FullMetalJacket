@@ -86,6 +86,12 @@ public class UnitCommandInput : MonoBehaviour
             return;
         }
 
+        if (!IsPlayerOwned(selectedEntity)) 
+        {
+            Debug.LogWarning("Cannot assign enemy units through player commands"); 
+            return;
+        }
+
         // Find the squad entity.
         using var squads = squadQuery.ToEntityArray(Allocator.Temp);
 
@@ -108,6 +114,11 @@ public class UnitCommandInput : MonoBehaviour
             return;
         }
 
+        if (!IsPlayerOwned(squadEntity))
+        {
+            Debug.LogWarning("Cannot assign units to enemy squads");
+            return;
+        }
         // Ensure the selected unit has membership data.
         if (!entityManager.HasComponent<FormationMembership>(selectedEntity))
         {
@@ -213,6 +224,12 @@ public class UnitCommandInput : MonoBehaviour
             return;
         }
 
+        if (!IsPlayerOwned(hitEntity)) 
+        {
+            Debug.Log("Cannot select enemy units.");
+            return;
+        }
+
         selectedEntity = hitEntity;
 
         // Mark the newly selected unit.
@@ -233,6 +250,12 @@ public class UnitCommandInput : MonoBehaviour
             return;
         }
 
+        if (!IsPlayerOwned(selectedEntity)) 
+        {
+            Debug.LogWarning("Cannot assign enemy units through player commands");
+            return;
+        }
+       
         Debug.Log($"Selected entity: {selectedEntity}");
 
         Camera mainCamera = Camera.main;
@@ -283,6 +306,12 @@ public class UnitCommandInput : MonoBehaviour
                     entityManager.Exists(squadEntity) &&
                     entityManager.HasComponent<SquadMovementOrder>(squadEntity))
                 {
+                    if (!IsPlayerOwned(squadEntity))
+                    {
+                        Debug.LogWarning("Cannot issue movement orders to enemy squads.");
+                        return;
+                    }
+
                     SquadMovementOrder movementOrder =
                         entityManager.GetComponentData<SquadMovementOrder>(squadEntity);
 
@@ -325,7 +354,11 @@ public class UnitCommandInput : MonoBehaviour
             Debug.LogWarning("Select a squad member first.");
             return;
         }
-
+        if (!IsPlayerOwned(selectedEntity))
+        {
+            Debug.LogWarning("Cannot change enemy squad formations.");
+            return;
+        }
         // The selected soldier must belong to a squad.
         if (!entityManager.HasComponent<FormationMembership>(selectedEntity))
         {
@@ -344,7 +377,11 @@ public class UnitCommandInput : MonoBehaviour
             Debug.LogWarning("Selected unit has invalid squad membership.");
             return;
         }
-
+        if (!IsPlayerOwned(squadEntity))
+        {
+            Debug.LogWarning("Cannot change enemy squad formations.");
+            return;
+        }
         // Ensure the squad supports formation changes.
         if (!entityManager.HasComponent<SquadFormationChangeRequest>(squadEntity))
         {
@@ -408,9 +445,121 @@ public class UnitCommandInput : MonoBehaviour
     }
     private void ToggleCommandMode() 
     {
-        commandMode = commandMode == CommandMode.Individual ? CommandMode.Squad : CommandMode.Individual;
+        commandMode = commandMode == CommandMode.Individual
+            ? CommandMode.Squad
+            : CommandMode.Individual;
+
+        UpdateUnitControlStates();
 
         Debug.Log($"Command mode changed to: {commandMode}");
+    }
+    private bool IsPlayerOwned(Entity entity) 
+    {
+        return entityManager.Exists(entity) && 
+               entityManager.HasComponent<SideComponent>(entity) &&
+               entityManager.GetComponentData<SideComponent>(entity).value_ == UnitSide.Player;
+    }
+
+    private void AssignAllEnemyUnitsToGamma()
+    {
+        Entity gammaSquad = Entity.Null;
+
+        // Find Gamma Squad (team ID 2).
+        using var squads = squadQuery.ToEntityArray(Allocator.Temp);
+
+        foreach (Entity squad in squads)
+        {
+            Squad squadData = entityManager.GetComponentData<Squad>(squad);
+
+            if (squadData.teamID_ == 2 &&
+                entityManager.HasComponent<SideComponent>(squad) &&
+                entityManager.GetComponentData<SideComponent>(squad).value_ == UnitSide.Enemy)
+            {
+                gammaSquad = squad;
+                break;
+            }
+        }
+
+        if (gammaSquad == Entity.Null)
+        {
+            Debug.LogWarning("Enemy Gamma Squad was not found.");
+            return;
+        }
+
+        // Find all units and assign enemy units to Gamma.
+        using var units = unitQuery.ToEntityArray(Allocator.Temp);
+
+        int assignedCount = 0;
+
+        foreach (Entity unit in units)
+        {
+            if (!entityManager.HasComponent<SideComponent>(unit) ||
+                entityManager.GetComponentData<SideComponent>(unit).value_ != UnitSide.Enemy)
+            {
+                continue;
+            }
+
+            if (!entityManager.HasComponent<FormationMembership>(unit))
+            {
+                continue;
+            }
+
+            entityManager.AddComponentData(unit, new FormationAssignmentRequest
+            {
+                value_ = gammaSquad
+            });
+
+            assignedCount++;
+        }
+
+        Debug.Log($"Assigned {assignedCount} enemy units to Gamma Squad.");
+    }
+    private void UpdateUnitControlStates() 
+    {
+        using var units = unitQuery.ToEntityArray(Allocator.Temp);
+
+        foreach (Entity unit in units) 
+        {
+            if(!entityManager.HasComponent<UnitControlState>(unit) ||
+               !entityManager.HasComponent<SideComponent>(unit)) 
+            {
+                continue;
+            }
+
+            SideComponent side = entityManager.GetComponentData<SideComponent>(unit);
+
+            UnitControlState controlState = entityManager.GetComponentData<UnitControlState>(unit);
+
+            UnitControlMode desiredMode;
+
+            if (side.value_ == UnitSide.Enemy) 
+            {
+                desiredMode = UnitControlMode.Squad;
+            }
+            else 
+            {
+                bool belongsToSquad = false;
+
+                if (entityManager.HasComponent<FormationMembership>(unit)) 
+                {
+                    FormationMembership membership = entityManager.GetComponentData<FormationMembership>(unit);
+
+                    belongsToSquad = membership.value_ != Entity.Null && entityManager.Exists(membership.value_);
+                }
+
+                desiredMode = commandMode == CommandMode.Squad && belongsToSquad ? UnitControlMode.Squad : UnitControlMode.Individual;
+            }
+
+            // Only update the component when its value actually changes.
+            if (controlState.value_ != desiredMode)
+            {
+                controlState.value_ = desiredMode;
+
+                entityManager.SetComponentData(unit, controlState);
+
+                Debug.Log($"Unit {unit} control mode changed to {desiredMode}");
+            }
+        }
     }
     private void Update()
     {
@@ -424,6 +573,8 @@ public class UnitCommandInput : MonoBehaviour
             }
         }
         CheckFormationChangeResult();
+
+        UpdateUnitControlStates();
 
         if (Input.GetKeyDown(KeyCode.Tab)) 
         {
@@ -459,7 +610,10 @@ public class UnitCommandInput : MonoBehaviour
         {
             RequestSquadFormationChange(SquadFormationType.DigIn);
         }
-
+        if (Input.GetKeyDown(KeyCode.H))
+        {
+            AssignAllEnemyUnitsToGamma();
+        }
         // Right-click selects a unit.
         if (Input.GetMouseButtonDown(1))
         {

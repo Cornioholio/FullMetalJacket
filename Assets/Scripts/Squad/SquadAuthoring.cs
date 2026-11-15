@@ -8,6 +8,9 @@ public class SquadAuthoring : MonoBehaviour
     public string squadName = "Alpha Squad";
     public byte teamID = 0;
 
+    // Initially player but we will change at runtime depending on who made the squad.
+    public UnitSide side = UnitSide.Player;
+
     private class Baker : Baker<SquadAuthoring> 
     {
         public override void Bake(SquadAuthoring authoring)
@@ -46,6 +49,10 @@ public class SquadAuthoring : MonoBehaviour
             AddComponent(squadEntity, new SquadCombatState
             {
                 inCombat_ = false
+            });
+            AddComponent(squadEntity, new SideComponent
+            {
+                value_ = authoring.side
             });
 
             AddBuffer<SquadMember>(squadEntity);

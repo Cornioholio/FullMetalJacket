@@ -376,6 +376,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &165144315
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -498,6 +499,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   squadName: Beta Squad
   teamID: 1
+  side: 0
 --- !u!4 &409292742
 Transform:
   m_ObjectHideFlags: 0
@@ -770,6 +772,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &603577426
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -855,7 +858,7 @@ Transform:
   m_GameObject: {fileID: 603577421}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.49, y: 1, z: 0.06}
+  m_LocalPosition: {x: -17.52, y: 1, z: 0.06}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -899,6 +902,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &626760183
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -984,7 +988,7 @@ Transform:
   m_GameObject: {fileID: 626760181}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 0.06}
+  m_LocalPosition: {x: -5, y: 1, z: 2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1466,6 +1470,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &675161733
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1551,7 +1556,7 @@ Transform:
   m_GameObject: {fileID: 675161728}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.51, y: 1, z: 3.82}
+  m_LocalPosition: {x: -17.5, y: 1, z: 3.82}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2073,6 +2078,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &834618851
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2158,7 +2164,7 @@ Transform:
   m_GameObject: {fileID: 834618846}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.93, y: 1, z: 4.15}
+  m_LocalPosition: {x: -26.94, y: 1, z: 4.15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2421,6 +2427,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &1024835672
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2506,7 +2513,7 @@ Transform:
   m_GameObject: {fileID: 1024835667}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 5.75}
+  m_LocalPosition: {x: -21.01, y: 1, z: 5.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2769,6 +2776,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &1051918529
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2854,7 +2862,7 @@ Transform:
   m_GameObject: {fileID: 1051918524}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.15, y: 1, z: -6.51}
+  m_LocalPosition: {x: -6.2, y: 1, z: -0.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3117,6 +3125,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 1
 --- !u!136 &1249847772
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -3465,6 +3474,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &1278354915
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -3550,7 +3560,7 @@ Transform:
   m_GameObject: {fileID: 1278354910}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.19, y: 1, z: 0.06}
+  m_LocalPosition: {x: -28.2, y: 1, z: 0.06}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3813,6 +3823,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &1395213868
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -3898,7 +3909,7 @@ Transform:
   m_GameObject: {fileID: 1395213863}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.33, y: 1, z: -3.54}
+  m_LocalPosition: {x: -26.34, y: 1, z: -3.54}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4161,6 +4172,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &1416276668
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4246,7 +4258,7 @@ Transform:
   m_GameObject: {fileID: 1416276663}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.63, y: 1, z: -0.08}
+  m_LocalPosition: {x: -24.64, y: 1, z: -0.08}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4509,6 +4521,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &1445210614
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4594,7 +4607,7 @@ Transform:
   m_GameObject: {fileID: 1445210609}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.53, y: 1, z: -3.73}
+  m_LocalPosition: {x: -18.48, y: 1, z: -3.73}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4857,6 +4870,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 1
 --- !u!136 &1499982643
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4942,7 +4956,7 @@ Transform:
   m_GameObject: {fileID: 1499982638}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.92, y: 1, z: 0.06}
+  m_LocalPosition: {x: 6.92, y: 1, z: -2.81}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5205,6 +5219,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &1520866839
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -5290,7 +5305,54 @@ Transform:
   m_GameObject: {fileID: 1520866834}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.22, y: 1, z: -6.75}
+  m_LocalPosition: {x: -6.59, y: 1, z: -6.04}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1702377599
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1702377601}
+  - component: {fileID: 1702377600}
+  m_Layer: 0
+  m_Name: GammaSquad
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1702377600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1702377599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16b25d735cf25cf41b59601d7063c3a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  squadName: Gamma Squad
+  teamID: 2
+  side: 1
+--- !u!4 &1702377601
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1702377599}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5553,6 +5615,7 @@ MonoBehaviour:
   health: 100
   movementSpeed: 5
   destination: {x: 0, y: 0, z: 0}
+  side: 0
 --- !u!136 &1819240137
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -5638,7 +5701,7 @@ Transform:
   m_GameObject: {fileID: 1819240132}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.51, y: 1, z: -4.24}
+  m_LocalPosition: {x: -22.52, y: 1, z: -4.24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5675,6 +5738,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   squadName: Alpha Squad
   teamID: 0
+  side: 0
 --- !u!4 &2095027870
 Transform:
   m_ObjectHideFlags: 0
@@ -5712,3 +5776,4 @@ SceneRoots:
   - {fileID: 811332323}
   - {fileID: 2095027870}
   - {fileID: 409292742}
+  - {fileID: 1702377601}

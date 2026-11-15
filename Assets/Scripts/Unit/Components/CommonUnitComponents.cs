@@ -1,7 +1,16 @@
 using Unity.Entities;
 using Unity.Mathematics;
 
-// !! Components given to ALL units by default live here !!
+public enum UnitControlMode 
+{
+    Individual,
+    Squad
+}
+public struct UnitControlState : IComponentData 
+{
+    public UnitControlMode value_;
+}
+
 public struct UnitBaseStats : IComponentData 
 {
     public float accuracy_;
@@ -14,6 +23,23 @@ public struct Health : IComponentData
     public float value_;
 }
 
+public struct AttackDamage : IComponentData 
+{
+    public float value_;
+}
+public struct AttackRange : IComponentData 
+{
+    public float value_;
+}
+public struct AttackCooldown : IComponentData 
+{
+    public float duration_;
+    public float timer_;
+}
+public struct CombatTarget : IComponentData 
+{
+    public Entity value_;
+}
 
 // MOVEMENT --------------------------------------------------
 public struct MovementSpeed : IComponentData
@@ -52,3 +78,13 @@ public struct FacingIndicator : IComponentData
     public Entity value_;
 }
 
+public enum UnitSide
+{
+    Player,
+    Enemy
+}
+
+public struct SideComponent : IComponentData 
+{
+    public UnitSide value_;
+}

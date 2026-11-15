@@ -2,7 +2,6 @@
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
-using UnityEngine.Assertions.Must;
 using Unity.Mathematics;
 
 [BurstCompile]
@@ -32,6 +31,13 @@ public partial class FormationMembershipSystem : SystemBase
             if (newSquad == Entity.Null ||
                 !EntityManager.Exists(newSquad) ||
                 !EntityManager.HasBuffer<SquadMember>(newSquad)) 
+            {
+                EntityManager.RemoveComponent<FormationAssignmentRequest>(unit);
+                continue;
+            }
+            // Side validation
+            if (!EntityManager.HasComponent<SideComponent>(newSquad) ||
+                !EntityManager.HasComponent<SideComponent>(unit)) 
             {
                 EntityManager.RemoveComponent<FormationAssignmentRequest>(unit);
                 continue;
@@ -89,6 +95,10 @@ public partial class FormationMembershipSystem : SystemBase
                     value_ = float3.zero
                 });
             }
+
+            // Copy side
+            SideComponent squadSide = EntityManager.GetComponentData<SideComponent>(newSquad);
+            EntityManager.SetComponentData(unit, squadSide);
 
             EntityManager.RemoveComponent<FormationAssignmentRequest>(unit);
         }
