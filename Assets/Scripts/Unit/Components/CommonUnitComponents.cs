@@ -11,6 +11,17 @@ public struct UnitControlState : IComponentData
     public UnitControlMode value_;
 }
 
+public enum CombatIntent : byte 
+{
+    None, 
+    Approach,
+    Attack
+}
+public struct CombatIntentComponent : IComponentData 
+{
+    public CombatIntent value_;
+}
+
 public struct UnitBaseStats : IComponentData 
 {
     public float accuracy_;
@@ -21,6 +32,7 @@ public struct UnitBaseStats : IComponentData
 public struct Health : IComponentData
 {
     public float value_;
+    public float maxValue_;
 }
 
 public struct AttackDamage : IComponentData 
@@ -41,6 +53,10 @@ public struct CombatTarget : IComponentData
     public Entity value_;
 }
 
+public struct DetectionRange : IComponentData 
+{
+    public float value_;
+}
 // MOVEMENT --------------------------------------------------
 public struct MovementSpeed : IComponentData
 {

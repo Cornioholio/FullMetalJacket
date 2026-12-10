@@ -35,12 +35,21 @@ public partial struct MarkerFollowSystem : ISystem
 
             LocalTransform ownerTransform = SystemAPI.GetComponent<LocalTransform>(owner);
 
-            markerTransform.ValueRW.Position = ownerTransform.Position + markerOffset.ValueRO.value_;
+            float3 offset = markerOffset.ValueRO.value_;
 
-            if (markerOwner.ValueRO.type_ == MarkerType.DirectionSelection) 
+            if (markerOwner.ValueRO.type_ == MarkerType.DirectionSelection)
             {
+                offset = math.rotate(ownerTransform.Rotation, offset);
+
                 markerTransform.ValueRW.Rotation = ownerTransform.Rotation;
+            } else if (markerOwner.ValueRO.type_ == MarkerType.AttackIndicator) 
+            {
+                offset = math.rotate(ownerTransform.Rotation, offset);
+
+                markerTransform.ValueRW.Rotation = math.mul(ownerTransform.Rotation, quaternion.RotateX(math.radians(90f)));
             }
+
+                markerTransform.ValueRW.Position = ownerTransform.Position + offset;
         }
     }
 }

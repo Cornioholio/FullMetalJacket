@@ -4,8 +4,28 @@ using Unity.Mathematics;
 public enum MarkerType 
 {
     DirectionSelection,
-    Squad
+    Squad,
+    HealthBar,
+    AttackIndicator
 }
+
+public struct AttackFlash : IComponentData 
+{
+    public float remaining_;
+    public float duration_;
+}
+public struct AttackIndicatorVisual : IComponentData
+{
+    public float baseScale_;
+}
+/// <summary>
+/// Stores original transform of a health bar fill
+/// </summary>
+public struct HealthBarFill : IComponentData
+{
+    public float4x4 baseTransform_;
+}
+
 /// <summary>
 /// Identifies the entity the marker follows.
 /// </summary>

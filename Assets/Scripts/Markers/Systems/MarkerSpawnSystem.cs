@@ -62,6 +62,42 @@ public partial class MarkerSpawnSystem : SystemBase
 
                 Entity marker = EntityManager.Instantiate(prefabReference.value_);
 
+                if (prefabReference.type_ == MarkerType.AttackIndicator && 
+                    EntityManager.HasComponent<LocalTransform>(marker)) 
+                {
+                    LocalTransform markerTransform = EntityManager.GetComponentData<LocalTransform>(marker);
+
+                    EntityManager.AddComponentData(marker, new AttackIndicatorVisual
+                    {
+                        baseScale_ = markerTransform.Scale
+                    });
+
+                    // Hide until the unit attacks
+                    markerTransform.Scale = 0f;
+
+                    EntityManager.SetComponentData(marker, markerTransform);
+                }
+                if (prefabReference.type_ == MarkerType.HealthBar) 
+                {
+                    float4x4 baseTransform = float4x4.identity;
+
+                    if (EntityManager.HasComponent<PostTransformMatrix>(marker)) 
+                    {
+                        baseTransform = EntityManager.GetComponentData<PostTransformMatrix>(marker).Value;
+                    } else 
+                    {
+                        EntityManager.AddComponentData(marker, new PostTransformMatrix
+                        {
+                            Value = baseTransform
+                        });
+                    }
+
+                    EntityManager.AddComponentData(marker, new HealthBarFill
+                    {
+                        baseTransform_ = baseTransform
+                    });
+
+                }
                 if (!EntityManager.HasComponent<URPMaterialPropertyBaseColor>(marker)) 
                 {
                     EntityManager.AddComponentData(marker, new URPMaterialPropertyBaseColor

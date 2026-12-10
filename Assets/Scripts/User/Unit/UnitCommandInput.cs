@@ -71,6 +71,61 @@ public class UnitCommandInput : MonoBehaviour
             squadQuery.Dispose();
         }
     }
+    private void UpdateUnitControlStates()
+    {
+        using var units = unitQuery.ToEntityArray(Allocator.Temp);
+
+        foreach (Entity unit in units)
+        {
+            if (!entityManager.HasComponent<UnitControlState>(unit) ||
+                !entityManager.HasComponent<SideComponent>(unit))
+            {
+                continue;
+            }
+
+            SideComponent side =
+                entityManager.GetComponentData<SideComponent>(unit);
+
+            UnitControlMode desiredMode;
+
+            if (side.value_ == UnitSide.Enemy)
+            {
+                // Enemy units always use AI.
+                desiredMode = UnitControlMode.Squad;
+            }
+            else
+            {
+                bool belongsToSquad = false;
+
+                if (entityManager.HasComponent<FormationMembership>(unit))
+                {
+                    FormationMembership membership =
+                        entityManager.GetComponentData<FormationMembership>(unit);
+
+                    belongsToSquad =
+                        membership.value_ != Entity.Null &&
+                        entityManager.Exists(membership.value_);
+                }
+
+                desiredMode =
+                    commandMode == CommandMode.Squad && belongsToSquad
+                    ? UnitControlMode.Squad
+                    : UnitControlMode.Individual;
+            }
+
+            UnitControlState currentState =
+                entityManager.GetComponentData<UnitControlState>(unit);
+
+            if (currentState.value_ != desiredMode)
+            {
+                currentState.value_ = desiredMode;
+
+                entityManager.SetComponentData(unit, currentState);
+
+                Debug.Log($"Unit {unit} control state: {desiredMode}");
+            }
+        }
+    }
     private void AssignSelectedUnitToSquad(byte teamID)
     {
         if (selectedEntity == Entity.Null ||
@@ -513,53 +568,6 @@ public class UnitCommandInput : MonoBehaviour
         }
 
         Debug.Log($"Assigned {assignedCount} enemy units to Gamma Squad.");
-    }
-    private void UpdateUnitControlStates() 
-    {
-        using var units = unitQuery.ToEntityArray(Allocator.Temp);
-
-        foreach (Entity unit in units) 
-        {
-            if(!entityManager.HasComponent<UnitControlState>(unit) ||
-               !entityManager.HasComponent<SideComponent>(unit)) 
-            {
-                continue;
-            }
-
-            SideComponent side = entityManager.GetComponentData<SideComponent>(unit);
-
-            UnitControlState controlState = entityManager.GetComponentData<UnitControlState>(unit);
-
-            UnitControlMode desiredMode;
-
-            if (side.value_ == UnitSide.Enemy) 
-            {
-                desiredMode = UnitControlMode.Squad;
-            }
-            else 
-            {
-                bool belongsToSquad = false;
-
-                if (entityManager.HasComponent<FormationMembership>(unit)) 
-                {
-                    FormationMembership membership = entityManager.GetComponentData<FormationMembership>(unit);
-
-                    belongsToSquad = membership.value_ != Entity.Null && entityManager.Exists(membership.value_);
-                }
-
-                desiredMode = commandMode == CommandMode.Squad && belongsToSquad ? UnitControlMode.Squad : UnitControlMode.Individual;
-            }
-
-            // Only update the component when its value actually changes.
-            if (controlState.value_ != desiredMode)
-            {
-                controlState.value_ = desiredMode;
-
-                entityManager.SetComponentData(unit, controlState);
-
-                Debug.Log($"Unit {unit} control mode changed to {desiredMode}");
-            }
-        }
     }
     private void Update()
     {

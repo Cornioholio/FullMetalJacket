@@ -43,6 +43,11 @@ public partial struct FormationLayoutSystem : ISystem
                 {
                     continue;
                 }
+                if (SystemAPI.HasComponent<Health>(unit) &&
+                    SystemAPI.GetComponent<Health>(unit).value_ <= 0f)
+                {
+                    continue;
+                }
 
                 LocalTransform transform =
                     SystemAPI.GetComponent<LocalTransform>(unit);
@@ -138,13 +143,26 @@ public partial struct FormationLayoutSystem : ISystem
             {
                 Entity unit = member.value_;
 
+
                 if (!SystemAPI.Exists(unit) ||
                     !SystemAPI.HasComponent<Destination>(unit) ||
                     !SystemAPI.HasComponent<LocalTransform>(unit))
                 {
                     continue;
                 }
+                if (SystemAPI.HasComponent<Health>(unit) &&
+                    SystemAPI.GetComponent<Health>(unit).value_ <= 0f)
+                {
+                    continue;
+                }
+                if (SystemAPI.HasComponent<CombatIntentComponent>(unit) &&
+                    SystemAPI.GetComponent<CombatIntentComponent>(unit).value_ != CombatIntent.None)
+                {
+                    continue;
+                }
 
+                int currentFormationIndex = formationIndex++;
+                
                 LocalTransform transform =
                     SystemAPI.GetComponent<LocalTransform>(unit);
 
@@ -156,13 +174,13 @@ public partial struct FormationLayoutSystem : ISystem
                     case SquadFormationLayoutType.Line:
                     {
                         sideOffset =
-                            formationIndex - (validMemberCount - 1f) * 0.5f;
+                            currentFormationIndex - (validMemberCount - 1f) * 0.5f;
 
                         break;
                     }
                     case SquadFormationLayoutType.Wedge:
                     {
-                        if (formationIndex == 0)
+                        if (currentFormationIndex == 0)
                         {
                             // First soldier occupies the front.
                             sideOffset = 0f;
@@ -170,11 +188,11 @@ public partial struct FormationLayoutSystem : ISystem
                         }
                         else
                         {
-                            int row = (formationIndex + 1) / 2;
+                            int row = (currentFormationIndex + 1) / 2;
 
                             bool unpairedLast =
-                                formationIndex == validMemberCount - 1 &&
-                                formationIndex % 2 == 1;
+                                currentFormationIndex == validMemberCount - 1 &&
+                                currentFormationIndex % 2 == 1;
 
                             if (unpairedLast)
                             {
@@ -184,7 +202,7 @@ public partial struct FormationLayoutSystem : ISystem
                             }
                             else
                             {
-                                sideOffset = formationIndex % 2 == 1
+                                sideOffset = currentFormationIndex % 2 == 1
                                     ? -row * 0.5f
                                     : row * 0.5f;
                             }
@@ -196,15 +214,15 @@ public partial struct FormationLayoutSystem : ISystem
                     }
                     case SquadFormationLayoutType.Column:
                     {
-                        depthOffset = formationIndex;
+                        depthOffset = currentFormationIndex;
                         sideOffset = 0f;
 
                         break;
                     }
                     case SquadFormationLayoutType.Grid:
                     {
-                        int row = formationIndex / columns;
-                        int column = formationIndex % columns;
+                        int row = currentFormationIndex / columns;
+                        int column = currentFormationIndex % columns;
 
                         // Centre incomplete rows independently.
                         int rowStart = row * columns;
@@ -221,8 +239,6 @@ public partial struct FormationLayoutSystem : ISystem
                         break;
                     }
                 }
-
-                formationIndex++;
 
                 // Calculate final world-space destination.
                 float3 unitDestination =

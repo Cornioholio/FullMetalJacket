@@ -1,7 +1,7 @@
 using UnityEngine;
 using Unity.Entities;
 using Unity.Mathematics;
-
+using Unity.Rendering;
 public class UnitAuthoring : MonoBehaviour
 {
     [Header("Unit Stats")]
@@ -12,6 +12,7 @@ public class UnitAuthoring : MonoBehaviour
     public float attackDamage = 10f;
     public float attackRange = 5f;
     public float attackCooldown = 1.5f;
+    public float detectionRange = 20f;
 
     [Header("Movement")]
     public Vector3 destination = Vector3.zero;
@@ -25,9 +26,19 @@ public class UnitAuthoring : MonoBehaviour
         {
             Entity entity = GetEntity(TransformUsageFlags.Dynamic);
 
+            AddComponent(entity, new AttackFlash
+            {
+                remaining_ = 0f,
+                duration_ = 0.2f
+            });
+            AddComponent(entity, new URPMaterialPropertyBaseColor
+            {
+                Value = new float4(1f, 1f, 1f, 1f)
+            });
             AddComponent(entity, new Health
             {
-                value_ = authoring.health
+                value_ = authoring.health,
+                maxValue_ = authoring.health
             });
             AddComponent(entity, new MovementSpeed 
             {
@@ -43,7 +54,7 @@ public class UnitAuthoring : MonoBehaviour
             }); 
             AddComponent(entity, new AttackRange
             {
-                value_ = authoring.attackDamage
+                value_ = authoring.attackRange
             }); 
             AddComponent(entity, new AttackCooldown
             {
@@ -66,9 +77,21 @@ public class UnitAuthoring : MonoBehaviour
             {
                 value_ = authoring.side
             });
+            AddComponent(entity, new CombatIntentComponent
+            {
+                value_ = CombatIntent.None
+            });
+            AddComponent(entity, new DetectionRange
+            {
+                value_ = authoring.detectionRange
+            });
+            // Player unit start under direct control
+            // Enemy units start under AI control.
             AddComponent(entity, new UnitControlState
             {
-                value_ = UnitControlMode.Individual
+                value_ =
+                authoring.side == UnitSide.Enemy ?
+                UnitControlMode.Squad : UnitControlMode.Individual
             });
         }
     }

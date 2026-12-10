@@ -49,13 +49,19 @@ public partial class MarkerColourSystem : SystemBase
             case MarkerType.Squad:
                 return GetSquadColour(owner);
 
+            case MarkerType.HealthBar:
+                return new float4(1f, 0f, 0f, 1f);
+
+            case MarkerType.AttackIndicator:
+                return new float4(1f, 0.85f, 0f, 1f);
+
             default:
                 return DefaultColour;
         }
     }
 
     /// <summary>
-    /// Gets the colour based on the owner's selection state.
+    /// Gets the colour based on the owner's selection state.   
     /// </summary>
     private float4 GetSelectionColour(Entity owner)
     {
