@@ -18,7 +18,8 @@ public partial class UnitCombatSystem : SystemBase
             ComponentType.ReadOnly<CombatTarget>(),
             ComponentType.ReadOnly<CombatIntentComponent>(),
             ComponentType.ReadOnly<UnitControlState>(),
-            ComponentType.ReadOnly<LocalTransform>()
+            ComponentType.ReadOnly<LocalTransform>(),
+            ComponentType.ReadWrite<AttackFlash>()
         );
     }
 

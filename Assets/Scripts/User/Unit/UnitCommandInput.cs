@@ -121,8 +121,6 @@ public class UnitCommandInput : MonoBehaviour
                 currentState.value_ = desiredMode;
 
                 entityManager.SetComponentData(unit, currentState);
-
-                Debug.Log($"Unit {unit} control state: {desiredMode}");
             }
         }
     }
@@ -454,8 +452,6 @@ public class UnitCommandInput : MonoBehaviour
         entityManager.SetComponentData(squadEntity, request);
 
         pendingFormationSquad = squadEntity;
-
-        Debug.Log($"Requested formation change: {requestedType}");
     }
     private void CheckFormationChangeResult()
     {
@@ -490,10 +486,6 @@ public class UnitCommandInput : MonoBehaviour
             entityManager.SetComponentData(
                 pendingFormationSquad,
                 request);
-        }
-        else
-        {
-            Debug.Log("Formation successfully changed.");
         }
 
         pendingFormationSquad = Entity.Null;
@@ -625,14 +617,12 @@ public class UnitCommandInput : MonoBehaviour
         // Right-click selects a unit.
         if (Input.GetMouseButtonDown(1))
         {
-            Debug.Log("RIGHT CLICK DETECTED");
             SelectUnit();
         }
 
         // Left-click moves the selected unit.
         if (Input.GetMouseButtonDown(0))
         {
-            Debug.Log("LEFT CLICK DETECTED");
             MoveSelectedUnit();
         }
     }

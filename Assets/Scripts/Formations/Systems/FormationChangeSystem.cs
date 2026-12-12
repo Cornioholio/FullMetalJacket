@@ -9,10 +9,9 @@ public partial struct FormationChangeSystem : ISystem
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        foreach (var (request, combatState, squadFormation, settings) in
+        foreach (var (request, squadFormation, settings) in
             SystemAPI.Query<
                 RefRW<SquadFormationChangeRequest>,
-                RefRO<SquadCombatState>,
                 RefRW<SquadFormation>,
                 RefRW<FormationSettings>>())
         {
@@ -26,13 +25,6 @@ public partial struct FormationChangeSystem : ISystem
                 request.ValueRO.requestedType_;
 
             request.ValueRW.pending_ = false;
-
-            // Formations cannot be changed during combat.
-            if (combatState.ValueRO.inCombat_)
-            {
-                request.ValueRW.rejected_ = true;
-                continue;
-            }
 
             // Get the requested formation configuration.
             if (!TryGetSettings(requestedType, out FormationSettings newSettings))

@@ -28,6 +28,10 @@ public class SquadAuthoring : MonoBehaviour
                 destination_ = float3.zero,
                 active_ = false
             });
+            AddComponent(squadEntity, new CounterFormationInitialized
+            {
+                value_ = false
+            });
             AddComponent(squadEntity, new SquadFormationChangeRequest
             {
                 requestedType_ = SquadFormationType.Defensive,

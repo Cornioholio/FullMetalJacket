@@ -73,6 +73,7 @@
     <Analyzer Include="C:\Users\Arran Montgomerie\source\repos\CMP304_FMJ\Library\PackageCache\com.unity.entities\Unity.Entities\SourceGenerators\Unity.Entities.Analyzer.CodeFixes.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\Scripts\Formations\Systems\EnemyCounterFormationSystem.cs" />
     <Compile Include="Assets\Scripts\Markers\Systems\MarkerFollowSystem.cs" />
     <Compile Include="Assets\Scripts\Unit\AI\BehaviourTreeSystem.cs" />
     <Compile Include="Assets\Scripts\Formations\Utilities\FormationColourUtility.cs" />

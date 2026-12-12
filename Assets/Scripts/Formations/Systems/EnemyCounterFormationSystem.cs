@@ -1,0 +1,253 @@
+﻿using System.Diagnostics;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
+using UnityEngine;
+
+[UpdateBefore(typeof(FormationChangeSystem))]
+public partial struct EnemyCounterFormaitonSystem : ISystem 
+{
+    private EntityQuery squadQuery;
+
+    public void OnCreate(ref SystemState state) 
+    {
+        squadQuery = state.GetEntityQuery(
+            ComponentType.ReadWrite<SquadFormation>(),
+            ComponentType.ReadWrite<FormationSettings>(),
+            ComponentType.ReadWrite<CounterFormationInitialized>(),
+            ComponentType.ReadOnly<SquadMember>());
+    }
+
+    public void OnUpdate(ref SystemState state) 
+    {
+        EntityManager manager = state.EntityManager;
+
+        using var squads = squadQuery.ToEntityArray(Unity.Collections.Allocator.Temp);
+
+        foreach (Entity enemySquad in squads) 
+        {
+            CounterFormationInitialized initialized = manager.GetComponentData<CounterFormationInitialized>(enemySquad);
+
+            DynamicBuffer<SquadMember> enemyMembers = manager.GetBuffer<SquadMember>(enemySquad);
+
+            if (!TryGetSquadSide(manager, enemyMembers, out UnitSide enemySide)) 
+            {
+                continue;
+            }
+
+            // Only proess enemy squads
+            if (enemySide != UnitSide.Enemy) 
+            {
+                continue;
+            }
+
+            if (!TryGetSquadCentre(manager, enemyMembers, out float3 enemyCentre)) 
+            {
+                continue;
+            }
+
+            Entity closestPlayerSquad = Entity.Null;
+            float closestDistanceSq = float.MaxValue;
+
+            foreach (Entity candidateSquad in squads) 
+            {
+                if (candidateSquad == enemySquad) 
+                {
+                    continue;
+                }
+
+                DynamicBuffer<SquadMember> candidateMembers = manager.GetBuffer<SquadMember>(candidateSquad);
+
+                if (!TryGetSquadSide(manager, candidateMembers, out UnitSide candidateSide)) 
+                {
+                    continue;
+                }
+
+                if (candidateSide != UnitSide.Player) 
+                {
+                    continue;
+                }
+
+                if (!TryGetSquadCentre(manager, candidateMembers, out float3 candidateCentre)) 
+                {
+                    continue;
+                }
+
+                float distanceSq = math.distancesq(enemyCentre, candidateCentre);
+
+                if (distanceSq >= closestDistanceSq) 
+                {
+                    continue;
+                }
+                closestDistanceSq = distanceSq;
+                closestPlayerSquad = candidateSquad;
+            }
+
+            if (closestPlayerSquad == Entity.Null)
+            {
+                continue;
+            }
+
+            if (closestPlayerSquad == Entity.Null ||
+                !manager.Exists(closestPlayerSquad) ||
+                !manager.HasComponent<SquadFormation>(closestPlayerSquad)) 
+            {
+                continue; 
+
+            }
+            SquadFormation playerFormation = manager.GetComponentData<SquadFormation>(closestPlayerSquad);
+
+            if (initialized.value_ && initialized.lastPlayerFormation_ == playerFormation.type_)
+            {
+                continue;
+            }
+
+            SquadFormationType counterType = GetCounterFormation(playerFormation.type_);
+
+            if (!TryGetSettings(counterType, out FormationSettings newSettings)) 
+            {
+                continue;
+            }
+
+            SquadFormation enemyFormation = manager.GetComponentData<SquadFormation>(enemySquad);
+
+            enemyFormation.type_ = counterType;
+
+            manager.SetComponentData(enemySquad, enemyFormation);
+            manager.SetComponentData(enemySquad, newSettings);
+
+            UnityEngine.Debug.Log($"Enemy squad changed formation to {counterType} " + $" to counter player's {playerFormation.type_}");
+
+            initialized.value_ = true;
+            initialized.lastPlayerFormation_ = playerFormation.type_;
+
+            manager.SetComponentData(enemySquad, initialized);
+        }
+    }
+
+    private static bool TryGetSquadSide(EntityManager manager, DynamicBuffer<SquadMember> members, out UnitSide side) 
+    {
+        side = default;
+
+        foreach (SquadMember member in members) 
+        {
+            Entity unit = member.value_;
+
+            if (!manager.Exists(unit) || 
+                !manager.HasComponent<SideComponent>(unit))
+            {
+                continue;
+            }
+
+            side = manager.GetComponentData<SideComponent>(unit).value_;
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool TryGetSquadCentre(EntityManager manager, DynamicBuffer<SquadMember> members, out float3 centre) 
+    {
+        centre = float3.zero;
+        int count = 0;
+
+        foreach (SquadMember member in members) 
+        {
+            Entity unit = member.value_;
+
+            if (!manager.Exists(unit) ||
+                !manager.HasComponent<LocalTransform>(unit)) 
+            {
+                continue;
+            }
+
+            if (manager.HasComponent<Health>(unit) &&
+                manager.GetComponentData<Health>(unit).value_ <= 0f) 
+            {
+                continue;
+            }
+
+            centre += manager.GetComponentData<LocalTransform>(unit).Position;
+
+            count++;
+        }
+
+        if (count == 0) 
+        {
+            return false;
+        }
+
+        centre /= count;
+
+        return true;
+    }
+
+    private static SquadFormationType GetCounterFormation(SquadFormationType playerType) 
+    { 
+        switch (playerType) 
+        {
+            case SquadFormationType.Offensive:
+                return SquadFormationType.DigIn;
+            case SquadFormationType.Defensive:
+                return SquadFormationType.Offensive;
+            case SquadFormationType.CQB:
+                return SquadFormationType.Defensive;
+            case SquadFormationType.DigIn:
+                return SquadFormationType.CQB;
+            default:
+                return SquadFormationType.Defensive;
+        }
+    }
+
+    private static bool TryGetSettings(SquadFormationType type, out FormationSettings settings) 
+    {
+        settings = default;
+
+        switch (type)
+        {
+            case SquadFormationType.Offensive:
+                settings = new FormationSettings
+                {
+                    layoutType_ = SquadFormationLayoutType.Wedge,
+                    spacing_ = 2.5f,
+                    depthSpacing_ = 2.5f,
+                    columns_ = 2,
+                    dirty_ = true
+                };
+                return true;
+            case SquadFormationType.Defensive:
+                settings = new FormationSettings
+                {
+                    layoutType_ = SquadFormationLayoutType.Grid,
+                    spacing_ = 2.0f,
+                    depthSpacing_ = 2.0f,
+                    columns_ = 4,
+                    dirty_ = true
+                };
+                return true;
+            case SquadFormationType.CQB:
+                settings = new FormationSettings
+                {
+                    layoutType_ = SquadFormationLayoutType.Grid,
+                    spacing_ = 1.0f,
+                    depthSpacing_ = 1.5f,
+                    columns_ = 2,
+                    dirty_ = true
+                };
+                return true;
+            case SquadFormationType.DigIn:
+                settings = new FormationSettings
+                {
+                    layoutType_ = SquadFormationLayoutType.Grid,
+                    spacing_ = 3.0f,
+                    depthSpacing_ = 3.0f,
+                    columns_ = 4,
+                    dirty_ = true
+                };
+                return true;
+            default:
+                return false;
+        }
+    }
+}

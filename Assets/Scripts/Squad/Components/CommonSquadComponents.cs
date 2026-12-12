@@ -42,6 +42,11 @@ public enum SquadFormationLayoutType : byte
     Column,
     Grid
 }
+public struct CounterFormationInitialized : IComponentData
+{
+    public bool value_;
+    public SquadFormationType lastPlayerFormation_;
+}
 public struct FormationSettings : IComponentData 
 {
     public SquadFormationLayoutType layoutType_;

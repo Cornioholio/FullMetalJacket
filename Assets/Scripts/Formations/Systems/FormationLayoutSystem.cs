@@ -49,6 +49,12 @@ public partial struct FormationLayoutSystem : ISystem
                     continue;
                 }
 
+                if (SystemAPI.HasComponent<CombatIntentComponent>(unit) &&
+                    SystemAPI.GetComponent<CombatIntentComponent>(unit).value_ == CombatIntent.Flee)
+                {
+                    continue;
+                }
+
                 LocalTransform transform =
                     SystemAPI.GetComponent<LocalTransform>(unit);
 
@@ -156,7 +162,7 @@ public partial struct FormationLayoutSystem : ISystem
                     continue;
                 }
                 if (SystemAPI.HasComponent<CombatIntentComponent>(unit) &&
-                    SystemAPI.GetComponent<CombatIntentComponent>(unit).value_ != CombatIntent.None)
+                    SystemAPI.GetComponent<CombatIntentComponent>(unit).value_ == CombatIntent.Flee)
                 {
                     continue;
                 }

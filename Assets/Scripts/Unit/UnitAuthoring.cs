@@ -25,7 +25,10 @@ public class UnitAuthoring : MonoBehaviour
         public override void Bake(UnitAuthoring authoring)
         {
             Entity entity = GetEntity(TransformUsageFlags.Dynamic);
-
+            AddComponent(entity, new FleeDestination 
+            {
+                value_ = authoring.transform.position
+            });
             AddComponent(entity, new AttackFlash
             {
                 remaining_ = 0f,
@@ -84,6 +87,10 @@ public class UnitAuthoring : MonoBehaviour
             AddComponent(entity, new DetectionRange
             {
                 value_ = authoring.detectionRange
+            });
+            AddComponent(entity, new FleeingState
+            {
+                value_ = false
             });
             // Player unit start under direct control
             // Enemy units start under AI control.

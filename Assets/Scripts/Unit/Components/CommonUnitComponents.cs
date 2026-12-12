@@ -15,7 +15,8 @@ public enum CombatIntent : byte
 {
     None, 
     Approach,
-    Attack
+    Attack,
+    Flee
 }
 public struct CombatIntentComponent : IComponentData 
 {
@@ -56,6 +57,14 @@ public struct CombatTarget : IComponentData
 public struct DetectionRange : IComponentData 
 {
     public float value_;
+}
+public struct FleeDestination : IComponentData 
+{
+    public float3 value_;
+}
+public struct FleeingState : IComponentData
+{
+    public bool value_;
 }
 // MOVEMENT --------------------------------------------------
 public struct MovementSpeed : IComponentData

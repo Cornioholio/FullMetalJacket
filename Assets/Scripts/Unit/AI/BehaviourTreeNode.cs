@@ -45,7 +45,7 @@ public class SequenceNode : BehaviourNode
             }
         }
 
-        return BehaviourStatus.Failure;
+        return BehaviourStatus.Success;
     }
 }
 
