@@ -96,6 +96,7 @@
     <Compile Include="Assets\Scripts\Markers\Systems\HealthBarSystem.cs" />
     <Compile Include="Assets\Scripts\Unit\Components\CommonUnitComponents.cs" />
     <Compile Include="Assets\Scripts\Unit\UnitAuthoring.cs" />
+    <Compile Include="Assets\Scripts\Formations\Systems\FormationStatModifierSystem.cs" />
     <Compile Include="Assets\Scripts\Unit\Systems\MovementSystem.cs" />
   </ItemGroup>
   <ItemGroup>

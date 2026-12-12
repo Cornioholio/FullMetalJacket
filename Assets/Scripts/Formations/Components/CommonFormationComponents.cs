@@ -25,3 +25,11 @@ public struct FormationOffset : IComponentData
 {
     public float3 value_;
 }
+
+public struct FormationStatModifiers : IComponentData
+{
+    public float damageMultiplier_;
+    public float attackSpeedMultiplier_;
+    public float defenseMultiplier_;
+    public float movementMultiplier_;
+}

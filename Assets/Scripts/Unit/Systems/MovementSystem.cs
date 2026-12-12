@@ -11,13 +11,16 @@ public partial struct MovementSystem : ISystem
     {
         float deltaTime = SystemAPI.Time.DeltaTime;
 
-        foreach (var (transform, speed, destination, facing) in SystemAPI.Query<
+        foreach (var (transform, speed, destination, facing, modifiers) in SystemAPI.Query<
             RefRW<LocalTransform>, 
             RefRO<MovementSpeed>, 
             RefRO<Destination>,
-            RefRW<FacingDirection>>())
+            RefRW<FacingDirection>,
+            RefRO<FormationStatModifiers>>())
         {
-            float step = speed.ValueRO.value_ * deltaTime;
+            float modifiedSpeed = speed.ValueRO.value_ * modifiers.ValueRO.movementMultiplier_;
+
+            float step = modifiedSpeed * deltaTime;
 
             float3 currentPosition = transform.ValueRO.Position;
             float3 targetPosition = destination.ValueRO.value_;

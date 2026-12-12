@@ -92,6 +92,14 @@ public class UnitAuthoring : MonoBehaviour
             {
                 value_ = false
             });
+            AddComponent(entity, new FormationStatModifiers 
+            {
+                damageMultiplier_ = 1.0f,
+                attackSpeedMultiplier_ = 1.0f,
+                defenseMultiplier_ = 1.0f,
+                movementMultiplier_ = 1.0f
+            });
+
             // Player unit start under direct control
             // Enemy units start under AI control.
             AddComponent(entity, new UnitControlState

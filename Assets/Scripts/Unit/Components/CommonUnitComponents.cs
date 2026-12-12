@@ -22,14 +22,6 @@ public struct CombatIntentComponent : IComponentData
 {
     public CombatIntent value_;
 }
-
-public struct UnitBaseStats : IComponentData 
-{
-    public float accuracy_;
-    public float defense_;
-    public float suppressionResistance_;
-}
-
 public struct Health : IComponentData
 {
     public float value_;

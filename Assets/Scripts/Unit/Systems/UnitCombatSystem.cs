@@ -19,7 +19,8 @@ public partial class UnitCombatSystem : SystemBase
             ComponentType.ReadOnly<CombatIntentComponent>(),
             ComponentType.ReadOnly<UnitControlState>(),
             ComponentType.ReadOnly<LocalTransform>(),
-            ComponentType.ReadWrite<AttackFlash>()
+            ComponentType.ReadWrite<AttackFlash>(),
+            ComponentType.ReadOnly<FormationStatModifiers>()
         );
     }
 
@@ -125,12 +126,18 @@ public partial class UnitCombatSystem : SystemBase
             }
 
             // Apply damage.
-            AttackDamage damage =
-                EntityManager.GetComponentData<AttackDamage>(attacker);
+            FormationStatModifiers attackerModifiers = EntityManager.GetComponentData<FormationStatModifiers>(attacker);
+            FormationStatModifiers targetModifiers = EntityManager.GetComponentData<FormationStatModifiers>(target);
 
-            targetHealth.value_ = math.max(
-                0f,
-                targetHealth.value_ - damage.value_);
+            AttackDamage damage = EntityManager.GetComponentData<AttackDamage>(attacker);
+
+            // Apply attacker's damage bonus
+            float modifiedDamage = damage.value_ * attackerModifiers.damageMultiplier_;
+
+            // Apply target's defensive bonus
+            modifiedDamage /= math.max(0.01f, targetModifiers.defenseMultiplier_);
+
+            targetHealth.value_ = math.max(0f, targetHealth.value_ - modifiedDamage);
 
             EntityManager.SetComponentData(target, targetHealth);
 
@@ -141,7 +148,9 @@ public partial class UnitCombatSystem : SystemBase
             EntityManager.SetComponentData(attacker, attackFlash);
 
             // Reset cooldown. Clamp to avoid zero-duration attacks.
-            cooldown.timer_ = math.max(0.1f, cooldown.duration_);
+            float modifiedCooldown = cooldown.duration_ / attackerModifiers.attackSpeedMultiplier_;
+
+            cooldown.timer_ = math.max(0.1f, modifiedCooldown);
 
             EntityManager.SetComponentData(attacker, cooldown);
         }
