@@ -11,12 +11,34 @@ public class SquadAuthoring : MonoBehaviour
     // Initially player but we will change at runtime depending on who made the squad.
     public UnitSide side = UnitSide.Player;
 
+    
+    [Header("AI Personality")]
+    [Range(0f, 1f)]
+    public float aggression = 0.5f;
+
+    [Range(0f, 1f)]
+    public float carefulness = 0.5f;
+
+    [Range(0f, 1f)]
+    public float opportunism = 0.25f;
+
     private class Baker : Baker<SquadAuthoring> 
     {
         public override void Bake(SquadAuthoring authoring)
         {
             Entity squadEntity = GetEntity(TransformUsageFlags.None);
 
+            AddComponent(squadEntity, new AIPersonality 
+            {
+                aggression_ = authoring.aggression,
+                carefulness_ = authoring.carefulness,
+                opportunism_ = authoring.opportunism,
+            });
+            AddComponent(squadEntity, new FormationSwitchCooldown 
+            {
+                timer_ = 0f,
+                duration_ = 0f
+            });
             AddComponent(squadEntity, new Squad
             {
                 name_ = new FixedString64Bytes(authoring.squadName),

@@ -6,6 +6,7 @@ public class UnitAuthoring : MonoBehaviour
 {
     [Header("Unit Stats")]
     public float health = 100f;
+    public float maxHealth = 100f;
     public float movementSpeed = 5f;
 
     [Header("Combat Stats")]
@@ -41,7 +42,7 @@ public class UnitAuthoring : MonoBehaviour
             AddComponent(entity, new Health
             {
                 value_ = authoring.health,
-                maxValue_ = authoring.health
+                maxValue_ = authoring.maxHealth
             });
             AddComponent(entity, new MovementSpeed 
             {

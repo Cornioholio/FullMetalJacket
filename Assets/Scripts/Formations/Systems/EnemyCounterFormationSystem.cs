@@ -2,6 +2,7 @@
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using Unity.VisualScripting;
 using UnityEngine;
 
 [UpdateBefore(typeof(FormationChangeSystem))]
@@ -15,18 +16,33 @@ public partial struct EnemyCounterFormaitonSystem : ISystem
             ComponentType.ReadWrite<SquadFormation>(),
             ComponentType.ReadWrite<FormationSettings>(),
             ComponentType.ReadWrite<CounterFormationInitialized>(),
-            ComponentType.ReadOnly<SquadMember>());
+            ComponentType.ReadOnly<SquadMember>(),
+            ComponentType.ReadOnly<AIPersonality>(),
+            ComponentType.ReadWrite<FormationSwitchCooldown>());
     }
 
     public void OnUpdate(ref SystemState state) 
     {
         EntityManager manager = state.EntityManager;
+        float deltaTime = SystemAPI.Time.DeltaTime;
 
         using var squads = squadQuery.ToEntityArray(Unity.Collections.Allocator.Temp);
 
         foreach (Entity enemySquad in squads) 
         {
             CounterFormationInitialized initialized = manager.GetComponentData<CounterFormationInitialized>(enemySquad);
+
+            FormationSwitchCooldown cooldown = manager.GetComponentData<FormationSwitchCooldown>(enemySquad);
+            AIPersonality personality = manager.GetComponentData<AIPersonality>(enemySquad);
+
+            if (cooldown.timer_ > 0f) 
+            {
+                cooldown.timer_ = math.max(0f, cooldown.timer_ - deltaTime);
+
+                manager.SetComponentData(enemySquad, cooldown);
+
+                continue;
+            }
 
             DynamicBuffer<SquadMember> enemyMembers = manager.GetBuffer<SquadMember>(enemySquad);
 
@@ -83,11 +99,6 @@ public partial struct EnemyCounterFormaitonSystem : ISystem
                 closestPlayerSquad = candidateSquad;
             }
 
-            if (closestPlayerSquad == Entity.Null)
-            {
-                continue;
-            }
-
             if (closestPlayerSquad == Entity.Null ||
                 !manager.Exists(closestPlayerSquad) ||
                 !manager.HasComponent<SquadFormation>(closestPlayerSquad)) 
@@ -101,27 +112,51 @@ public partial struct EnemyCounterFormaitonSystem : ISystem
             {
                 continue;
             }
+            uint seed = math.hash(new uint2((uint)enemySquad.Index, (uint)(SystemAPI.Time.ElapsedTime * 1000.0)));
 
-            SquadFormationType counterType = GetCounterFormation(playerFormation.type_);
+            if (seed == 0) 
+            {
+                seed = 1;
+            }
 
-            if (!TryGetSettings(counterType, out FormationSettings newSettings)) 
+            Unity.Mathematics.Random random = new Unity.Mathematics.Random(seed);
+
+            // record that the player formation has been considered
+            initialized.value_ = true;
+            initialized.lastPlayerFormation_ = playerFormation.type_;
+
+            manager.SetComponentData(enemySquad, initialized);
+
+            // Start cooldown before processing
+            cooldown.timer_ = cooldown.duration_;
+
+            manager.SetComponentData(enemySquad, cooldown);
+                      
+            SquadFormation enemyFormation = manager.GetComponentData<SquadFormation>(enemySquad);
+
+            SquadFormationType previousFormation = enemyFormation.type_;
+
+            SquadFormationType counterType = GetCounterFormation(playerFormation.type_, enemyFormation.type_, personality.aggression_, personality.carefulness_, ref random);
+
+            if (!TryGetSettings(counterType, out FormationSettings newSettings))
             {
                 continue;
             }
-
-            SquadFormation enemyFormation = manager.GetComponentData<SquadFormation>(enemySquad);
 
             enemyFormation.type_ = counterType;
 
             manager.SetComponentData(enemySquad, enemyFormation);
             manager.SetComponentData(enemySquad, newSettings);
 
-            UnityEngine.Debug.Log($"Enemy squad changed formation to {counterType} " + $" to counter player's {playerFormation.type_}");
-
-            initialized.value_ = true;
-            initialized.lastPlayerFormation_ = playerFormation.type_;
-
-            manager.SetComponentData(enemySquad, initialized);
+            if (previousFormation == counterType) 
+            {
+                UnityEngine.Debug.Log($"Enemy maintained {counterType}." +
+                    $"Player formation: {playerFormation.type_}");
+            } else 
+            {
+                UnityEngine.Debug.Log($"Enemy squad changed formation to {counterType} " + $" to counter player's {playerFormation.type_}");
+   
+            }
         }
     }
 
@@ -183,17 +218,40 @@ public partial struct EnemyCounterFormaitonSystem : ISystem
         return true;
     }
 
-    private static SquadFormationType GetCounterFormation(SquadFormationType playerType) 
-    { 
+    private static SquadFormationType GetCounterFormation(SquadFormationType playerType, SquadFormationType currentFormation, float aggression, float carefulness, ref Unity.Mathematics.Random random) 
+    {
+        float cautiousChance = carefulness * (1f - aggression);
         switch (playerType) 
         {
             case SquadFormationType.Offensive:
-                return SquadFormationType.DigIn;
+                // Careful squads favour diggin in, less careful squads use defence
+                if (random.NextFloat() < carefulness) 
+                {
+                    return SquadFormationType.DigIn;
+                }
+                return SquadFormationType.Defensive;
             case SquadFormationType.Defensive:
+                // Cautious squads are more likely to maintain their current formation
+                // Aggrssive squads favour switching to offence
+                if (random.NextFloat() < cautiousChance) 
+                {
+                    return currentFormation;
+                }
                 return SquadFormationType.Offensive;
             case SquadFormationType.CQB:
-                return SquadFormationType.Defensive;
+
+                if (random.NextFloat() < cautiousChance) 
+                {
+                    return SquadFormationType.Defensive;
+                }
+
+                return SquadFormationType.Offensive;
             case SquadFormationType.DigIn:
+                // Aggressive squads respond with offence instead of CQB sometimes
+                if (random.NextFloat() < aggression) 
+                {
+                    return SquadFormationType.Offensive;
+                }
                 return SquadFormationType.CQB;
             default:
                 return SquadFormationType.Defensive;

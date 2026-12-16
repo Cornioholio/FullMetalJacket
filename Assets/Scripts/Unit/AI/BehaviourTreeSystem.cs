@@ -2,6 +2,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using UnityEditor;
 
 
 [UpdateAfter(typeof(FormationLayoutSystem))]
@@ -106,16 +107,75 @@ public partial class BehaviourTreeSystem : SystemBase
 
     private bool IsLowHealth(BehaviourTreeContext context)
     {
+        EntityManager manager = context.entityManager;
+
         Health health = context.entityManager.GetComponentData<Health>(context.entity);
 
+        FleeingState fleeing = manager.GetComponentData<FleeingState>(context.entity);
+
+        if (fleeing.value_ || fleeing.decisionMade_) 
+        {
+            return false;
+        }
         if (health.maxValue_ <= 0f)
         {
             return false;
         }
 
-        return health.value_ <= health.maxValue_ * 0.25f;
-    }
+        float aggression = GetAggression(manager, context.entity);
+        float carefulness = GetCarefulness(manager, context.entity);
 
+        float fleeThreshold = 0.25f - (aggression * 0.15f) + (carefulness * 0.1f);
+        UnityEngine.Debug.Log($"Health: {health.value_}/{health.maxValue_}, " +
+          $"Threshold: {fleeThreshold}, " +
+          $"Aggression: {aggression}, " +
+          $"Carefulness: {carefulness}");
+        return health.value_ <= health.maxValue_ * fleeThreshold;
+    }
+    private float GetCarefulness(EntityManager manager, Entity unit)
+    {
+        if (!manager.HasComponent<FormationMembership>(unit))
+        {
+            return 0f;
+        }
+
+        FormationMembership membership = manager.GetComponentData<FormationMembership>(unit);
+
+        Entity squad = membership.value_;
+
+        if (squad == Entity.Null ||
+            !manager.Exists(squad) ||
+            !manager.HasComponent<AIPersonality>(squad))
+        {
+            return 0f;
+        }
+
+        AIPersonality personality = manager.GetComponentData<AIPersonality>(squad);
+
+        return math.saturate(personality.carefulness_);
+    }
+    private float GetAggression(EntityManager manager, Entity unit) 
+    {
+        if (!manager.HasComponent<FormationMembership>(unit)) 
+        {
+            return 0f;
+        }
+
+        FormationMembership membership = manager.GetComponentData<FormationMembership>(unit);
+
+        Entity squad = membership.value_;
+
+        if (squad == Entity.Null ||
+            !manager.Exists(squad) ||
+            !manager.HasComponent<AIPersonality>(squad)) 
+        {
+            return 0f;
+        }
+
+        AIPersonality personality = manager.GetComponentData<AIPersonality>(squad);
+
+        return math.saturate(personality.aggression_);
+    }
     private bool IsFleeing(BehaviourTreeContext context)
     {
         FleeingState fleeing = context.entityManager.GetComponentData<FleeingState>(context.entity);
@@ -158,14 +218,28 @@ public partial class BehaviourTreeSystem : SystemBase
         EntityManager manager = context.entityManager;
         Entity unit = context.entity;
 
-        FleeDestination fleeingDestination = manager.GetComponentData<FleeDestination>(unit);
+        FleeingState fleeing = manager.GetComponentData<FleeingState>(unit);
 
-        manager.SetComponentData(unit, new Destination 
+        float aggression = GetAggression(manager, unit);
+        float carefulness = GetCarefulness(manager, unit);
+
+        // calculate probability of fleeing
+        float fleeChance = math.saturate(0.5f + (carefulness * 0.25f) - (aggression * 0.25f));
+
+        // only make decision once
+        fleeing.decisionMade_ = true;
+
+        if (UnityEngine.Random.value < fleeChance) 
         {
-            value_ = fleeingDestination.value_
-        });
+            fleeing.value_ = true;
+            manager.SetComponentData(unit, fleeing);
 
-        return BehaviourStatus.Running;
+            return BehaviourStatus.Success;
+        }
+
+        manager.SetComponentData(unit, fleeing);
+
+        return BehaviourStatus.Failure;
     }
 
     private BehaviourStatus FleeFromEnemies(BehaviourTreeContext context)
@@ -285,6 +359,9 @@ public partial class BehaviourTreeSystem : SystemBase
         DetectionRange detectionRange = manager.GetComponentData<DetectionRange>(unit);
 
         float detectionRangeSq = detectionRange.value_ * detectionRange.value_;
+
+        float opportunism = GetOpportunism(manager, unit);
+        
         // Keep the existing target if it is still valid 
         if (IsValidEnemy(manager, unit, currentTarget.value_)) 
         {
@@ -295,13 +372,14 @@ public partial class BehaviourTreeSystem : SystemBase
                 return BehaviourStatus.Success; 
             }
         }
+        
 
         // Track both nearest unclaimed enemy and nearest enemy overall
         Entity bestTarget = Entity.Null;
         Entity fallbackTarget = Entity.Null;
 
-        float bestDistanceSq = float.MaxValue;
-        float fallbackDistanceSq = float.MaxValue;
+        float bestScore = float.MaxValue;
+        float fallbackScore = float.MaxValue;
 
         for (int i = 0; i < context.availableUnits.Length; i++) 
         {
@@ -322,19 +400,37 @@ public partial class BehaviourTreeSystem : SystemBase
                 continue;
             }
 
-            // Always remember nearest enemy as fallback
-            if (distanceSq < fallbackDistanceSq) 
+            Health candidateHealth = manager.GetComponentData<Health>(candidate);
+
+            float distanceScore = 0f;
+
+            // Normalise distance and health into 0 - 1 range
+            if (detectionRangeSq > 0f) 
             {
-                fallbackDistanceSq = distanceSq;
+                distanceScore = math.saturate(distanceSq / detectionRangeSq);
+            }
+
+            float healthScore = 1f;
+            if (candidateHealth.maxValue_ > 0f) 
+            {
+                healthScore = math.saturate(candidateHealth.value_ / candidateHealth.maxValue_);
+            }
+
+            // Low opportunism favours nearby enemies, high favours weakened
+            float targetScore = math.lerp(distanceScore, healthScore, opportunism);
+
+            if (targetScore < fallbackScore)
+            {
+                fallbackScore = targetScore;
                 fallbackTarget = candidate;
             }
 
             // Prefer enemies not already targeted by friendly unit
             int attackers = CountFriendlyAttackers(manager, context.availableUnits, unit, candidate);
 
-            if (attackers == 0 && distanceSq < bestDistanceSq) 
+            if (attackers == 0 && targetScore < bestScore) 
             {
-                bestDistanceSq = distanceSq;
+                bestScore = targetScore;
                 bestTarget = candidate;
             }
         }
@@ -351,13 +447,12 @@ public partial class BehaviourTreeSystem : SystemBase
             return BehaviourStatus.Success;
         }
        
-  
+        // No targets found
         bool wasEngaged = currentTarget.value_ != Entity.Null || intent.value_ != CombatIntent.None;
 
         currentTarget.value_ = Entity.Null;
         intent.value_ = CombatIntent.None;
         
-        // No valid enemy found
         currentTarget.value_ = Entity.Null;
         intent.value_ = CombatIntent.None;
 
@@ -372,14 +467,14 @@ public partial class BehaviourTreeSystem : SystemBase
         return BehaviourStatus.Failure;
     }
 
-    private BehaviourStatus EngageTarget(BehaviourTreeContext context) 
+    private BehaviourStatus EngageTarget(BehaviourTreeContext context)
     {
         EntityManager manager = context.entityManager;
         Entity unit = context.entity;
 
         CombatTarget combatTarget = manager.GetComponentData<CombatTarget>(unit);
 
-        if (!IsValidEnemy(manager, unit, combatTarget.value_)) 
+        if (!IsValidEnemy(manager, unit, combatTarget.value_))
         {
             return BehaviourStatus.Failure;
         }
@@ -402,17 +497,18 @@ public partial class BehaviourTreeSystem : SystemBase
         CombatIntentComponent intent = manager.GetComponentData<CombatIntentComponent>(unit);
         Destination destination = manager.GetComponentData<Destination>(unit);
 
-        if (distanceSq <= rangeSq) 
+        if (distanceSq <= rangeSq)
         {
             // Enter attack mode, only stop when entering attack range
-            if (intent.value_ != CombatIntent.Attack) 
+            if (intent.value_ != CombatIntent.Attack)
             {
                 destination.value_ = ownTransform.Position;
             }
 
             intent.value_ = CombatIntent.Attack;
-           
-        } else 
+
+        }
+        else
         {
             // Outside range: approach enemy
             intent.value_ = CombatIntent.Approach;
@@ -428,7 +524,30 @@ public partial class BehaviourTreeSystem : SystemBase
 
         return BehaviourStatus.Success;
     }
+    private float GetOpportunism(EntityManager manager, Entity unit) 
+    {
+        // If the unit has not been assigned
+        if (!manager.HasComponent<FormationMembership>(unit)) 
+        {
+            return 0f;
+        }
 
+        FormationMembership membership = manager.GetComponentData<FormationMembership>(unit);
+
+        Entity squad = membership.value_;
+
+        // Safely handle mssing squad for personality data
+        if (squad == Entity.Null ||
+            !manager.Exists(squad) ||
+            !manager.HasComponent<AIPersonality>(squad)) 
+        {
+            return 0f;
+        }
+
+        AIPersonality personality = manager.GetComponentData<AIPersonality>(squad);
+
+        return math.saturate(personality.opportunism_);
+    }
     // VALIDATION
 
     private bool IsValidEnemy(EntityManager manager, Entity attacker, Entity target) 

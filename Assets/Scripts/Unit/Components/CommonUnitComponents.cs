@@ -57,6 +57,7 @@ public struct FleeDestination : IComponentData
 public struct FleeingState : IComponentData
 {
     public bool value_;
+    public bool decisionMade_;
 }
 // MOVEMENT --------------------------------------------------
 public struct MovementSpeed : IComponentData

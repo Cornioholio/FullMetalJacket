@@ -21,6 +21,17 @@ public partial class FormationMembershipSystem : SystemBase
             FormationMembership membership = EntityManager.GetComponentData<FormationMembership>(unit);
 
             Entity newSquad = request.value_;
+            if (EntityManager.Exists(newSquad) &&
+    EntityManager.HasComponent<AIPersonality>(newSquad))
+            {
+                AIPersonality personality =
+                    EntityManager.GetComponentData<AIPersonality>(newSquad);
+
+                Debug.Log(
+                    $"ASSIGNING SQUAD {newSquad} | " +
+                    $"Opportunism: {personality.opportunism_}");
+            }
+
             Entity oldSquad = membership.value_;
 
             Debug.Log($"New squad: {newSquad}, old squad: {oldSquad}");

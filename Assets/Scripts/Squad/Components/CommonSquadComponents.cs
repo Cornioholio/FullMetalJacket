@@ -23,6 +23,18 @@ public struct SquadMember : IBufferElementData
 /// <summary>
 /// Current movement order on squad level
 /// </summary>
+
+public struct AIPersonality : IComponentData 
+{
+    public float aggression_;
+    public float carefulness_;
+    public float opportunism_;
+}
+public struct FormationSwitchCooldown : IComponentData 
+{
+    public float timer_;
+    public float duration_;
+}
 public struct SquadMovementOrder : IComponentData 
 {
     public float3 destination_;

@@ -580,15 +580,10 @@ public class UnitCommandInput : MonoBehaviour
         {
             ToggleCommandMode();
         }
-        // G assigns unit to alpha squad
-        if (Input.GetKeyDown(KeyCode.G)) 
+        // F assigns unit to alpha squad
+        if (Input.GetKeyDown(KeyCode.F)) 
         {
             AssignSelectedUnitToSquad(0);
-        }
-        // F assigns unit to alpha squad
-        if (Input.GetKeyDown(KeyCode.F))
-        {
-            AssignSelectedUnitToSquad(1);
         }
         // Formation selection
         if (Input.GetKeyDown(KeyCode.Alpha1))
